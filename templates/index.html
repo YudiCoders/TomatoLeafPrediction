@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Disease Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* Tomato-themed gradient: red to orange */
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 50%, #c0392b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 35px;
+            border-radius: 25px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+            max-width: 650px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #c0392b;
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #27ae60;
+            margin-bottom: 25px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Mode Toggle Buttons */
+        .mode-toggle {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 15px;
+            border: 3px solid #e74c3c;
+            background: white;
+            color: #e74c3c;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-btn:hover {
+            background: #fdeaea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.2);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border-color: #c0392b;
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .upload-area {
+            border: 4px dashed #27ae60;
+            border-radius: 20px;
+            padding: 50px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f0fff4 0%, #e8f8f0 100%);
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .upload-area:hover {
+            border-color: #229954;
+            background: linear-gradient(135deg, #e8f8f0 0%, #d4f1e2 100%);
+            transform: scale(1.01);
+        }
+
+        .upload-area.dragover {
+            border-color: #e74c3c;
+            background: #fff5f5;
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .upload-area p {
+            color: #27ae60;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Camera Area Styles */
+        .camera-area {
+            border: 4px solid #27ae60;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            background: linear-gradient(135deg, #f0fff4 0%, #e8f8f0 100%);
+        }
+
+        #cameraStream {
+            width: 100%;
+            max-width: 550px;
+            border-radius: 15px;
+            background: #000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 16px 35px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.5);
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #229954 0%, #1e8449 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        #preview {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        #preview img {
+            max-width: 100%;
+            max-height: 350px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+            border: 4px solid #27ae60;
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .result-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 3px solid #27ae60;
+        }
+
+        .result-error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border: 3px solid #e74c3c;
+        }
+
+        .prediction {
+            font-size: 26px;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 12px;
+        }
+
+        .confidence {
+            font-size: 20px;
+            color: #229954;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .top-predictions {
+            margin-top: 20px;
+        }
+
+        .top-predictions h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .prediction-item {
+            background: white;
+            padding: 14px;
+            margin: 8px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #27ae60;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .prediction-item .class-name {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 15px;
+        }
+
+        .prediction-item .confidence-value {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #e74c3c;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        .loading p {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .upload-area {
+                padding: 35px 20px;
+                min-height: 180px;
+            }
+
+            .upload-icon {
+                font-size: 50px;
+            }
+
+            .btn {
+                padding: 14px 28px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🍅 Tomato Disease Predictor</h1>
+        <p class="subtitle">Upload an image of a tomato leaf to detect diseases</p>
+
+        <!-- Mode Toggle Buttons -->
+        <div class="mode-toggle">
+            <button class="mode-btn active" id="uploadModeBtn" onclick="switchMode('upload')">📁 Upload Image</button>
+            <button class="mode-btn" id="cameraModeBtn" onclick="switchMode('camera')">📸 Take Photo</button>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📷</div>
+            <p>Click to upload or drag and drop</p>
+            <p style="font-size: 12px; color: #999; margin-top: 10px;">PNG, JPG or JPEG (Max 16MB)</p>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <!-- Camera Area -->
+        <div class="camera-area" id="cameraArea" style="display: none;">
+            <video id="cameraStream" autoplay playsinline></video>
+            <canvas id="canvas" style="display: none;"></canvas>
+            <button class="btn" id="captureBtn" style="margin-top: 15px;">📸 Capture Photo</button>
+            <button class="btn-secondary" id="stopCameraBtn" style="margin-top: 10px;">Stop Camera</button>
+        </div>
+
+        <div id="preview"></div>
+
+        <button class="btn" id="predictBtn" disabled>Predict Disease</button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #667eea;">Analyzing image...</p>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const predictBtn = document.getElementById('predictBtn');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+
+        // Camera elements
+        const cameraArea = document.getElementById('cameraArea');
+        const cameraStream = document.getElementById('cameraStream');
+        const canvas = document.getElementById('canvas');
+        const captureBtn = document.getElementById('captureBtn');
+        const stopCameraBtn = document.getElementById('stopCameraBtn');
+        const uploadModeBtn = document.getElementById('uploadModeBtn');
+        const cameraModeBtn = document.getElementById('cameraModeBtn');
+
+        let selectedFile = null;
+        let stream = null;
+        let currentMode = 'upload';
+
+        // Mode switching function
+        function switchMode(mode) {
+            currentMode = mode;
+
+            if (mode === 'upload') {
+                uploadArea.style.display = 'block';
+                cameraArea.style.display = 'none';
+                uploadModeBtn.classList.add('active');
+                cameraModeBtn.classList.remove('active');
+                stopCamera();
+            } else {
+                uploadArea.style.display = 'none';
+                cameraArea.style.display = 'block';
+                uploadModeBtn.classList.remove('active');
+                cameraModeBtn.classList.add('active');
+                startCamera();
+            }
+
+            // Reset preview and result
+            preview.innerHTML = '';
+            result.style.display = 'none';
+            predictBtn.disabled = true;
+            selectedFile = null;
+        }
+
+        // Start camera
+        async function startCamera() {
+            // Check if getUserMedia is supported
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                const isHttps = window.location.protocol === 'https:';
+                const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+                if (!isHttps && !isLocalhost) {
+                    alert('⚠️ Camera requires HTTPS!\n\n' +
+                        'Please access the app via:\n' +
+                        '• https://... (if you have SSL)\n' +
+                        '• http://localhost:5000 (from the same device)\n\n' +
+                        'Current URL uses HTTP which blocks camera access for security.');
+                } else {
+                    alert('Camera not supported on this browser.\nPlease use a modern browser like Chrome or Firefox.');
+                }
+                switchMode('upload');
+                return;
+            }
+
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' } // Prefer rear camera on mobile
+                });
+                cameraStream.srcObject = stream;
+            } catch (error) {
+                console.error('Camera error:', error);
+                alert('Error accessing camera: ' + error.message + '\n\nPlease:\n1. Allow camera access when prompted\n2. Check camera permissions in browser settings');
+                switchMode('upload');
+            }
+        }
+
+        // Stop camera
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                cameraStream.srcObject = null;
+                stream = null;
+            }
+        }
+
+        // Capture photo from camera
+        captureBtn.addEventListener('click', () => {
+            const context = canvas.getContext('2d');
+            canvas.width = cameraStream.videoWidth;
+            canvas.height = cameraStream.videoHeight;
+            context.drawImage(cameraStream, 0, 0);
+
+            // Convert canvas to blob
+            canvas.toBlob((blob) => {
+                selectedFile = new File([blob], 'camera-photo.jpg', { type: 'image/jpeg' });
+
+                // Show preview
+                const imageUrl = URL.createObjectURL(blob);
+                preview.innerHTML = `<img src="${imageUrl}" alt="Preview">`;
+                predictBtn.disabled = false;
+                result.style.display = 'none';
+
+                // Stop camera after capture
+                stopCamera();
+            }, 'image/jpeg', 0.95);
+        });
+
+        // Stop camera button
+        stopCameraBtn.addEventListener('click', () => {
+            switchMode('upload');
+        });
+
+
+        // Click to upload
+        uploadArea.addEventListener('click', (e) => {
+            // Prevent if not in upload mode
+            if (currentMode !== 'upload') return;
+            fileInput.click();
+        });
+
+        // Also make the file input itself clickable (fallback for mobile)
+        uploadArea.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            if (currentMode !== 'upload') return;
+            fileInput.click();
+        });
+
+        // File selection
+        fileInput.addEventListener('change', handleFileSelect);
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        function handleFile(file) {
+            selectedFile = file;
+
+            // Preview image
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                predictBtn.disabled = false;
+                result.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Predict button
+        predictBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            predictBtn.disabled = true;
+            loading.style.display = 'block';
+            result.style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResult(data);
+                } else {
+                    displayError(data.error || 'Prediction failed');
+                }
+            } catch (error) {
+                displayError('Network error: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+                predictBtn.disabled = false;
+            }
+        });
+
+        function displayResult(data) {
+            // Backend sudah mengirim confidence sebagai string dengan format (contoh: "99.76%")
+            // Jadi kita pakai langsung, JANGAN dikalikan lagi
+            const confidencePercent = data.confidence;
+
+            let topPredictionsHtml = '';
+
+            // Cek apakah top_3 ada (hanya untuk confidence >= 50%)
+            if (data.top_3 && data.top_3.length > 0) {
+                topPredictionsHtml = '<div class="top-predictions"><h3>Top 3 Predictions:</h3>';
+                data.top_3.forEach((pred, index) => {
+                    const conf = (pred.confidence * 100).toFixed(2);
+                    topPredictionsHtml += `
+                        <div class="prediction-item">
+                            <span class="class-name">${index + 1}. ${pred.class.replace(/_/g, ' ')}</span>
+                            <span class="confidence-value">${conf}%</span>
+                        </div>
+                    `;
+                });
+                topPredictionsHtml += '</div>';
+            }
+
+            // Tampilkan pesan khusus jika ada
+            const messageHtml = data.message ? `<p style="color: #856404; margin-top: 10px; font-style: italic;">${data.message}</p>` : '';
+
+            result.innerHTML = `
+                <div class="prediction">Detected: ${data.prediction.replace(/_/g, ' ')}</div>
+                <div class="confidence">Confidence: ${confidencePercent}</div>
+                ${messageHtml}
+                ${topPredictionsHtml}
+            `;
+            result.className = 'result-success';
+            result.style.display = 'block';
+        }
+
+        function displayError(message) {
+            result.innerHTML = `<p style="color: #721c24; text-align: center;">❌ ${message}</p>`;
+            result.className = 'result-error';
+            result.style.display = 'block';
+        }
+    </script>
+</body>
+
+</html>
