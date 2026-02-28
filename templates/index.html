@@ -328,6 +328,7 @@
     <div class="container">
         <h1>🍅 Tomato Disease Predictor</h1>
         <p class="subtitle">Upload an image of a tomato leaf to detect diseases</p>
+        <p class="subtitle" style="font-size: 14px; color: #e67e22;">Tip: For accurate results, ensure the leaf is well-lit, focused, and takes up most of the frame</p>
 
         <!-- Mode Toggle Buttons -->
         <div class="mode-toggle">
@@ -340,6 +341,7 @@
             <div class="upload-icon">📷</div>
             <p>Click to upload or drag and drop</p>
             <p style="font-size: 12px; color: #999; margin-top: 10px;">PNG, JPG or JPEG (Max 16MB)</p>
+            <p style="font-size: 11px; color: #e74c3c; margin-top: 5px;">For best results: Focus on tomato leaf, avoid shadows, good lighting, and clear image</p>
             <input type="file" id="fileInput" accept="image/*">
         </div>
 
@@ -347,7 +349,8 @@
         <div class="camera-area" id="cameraArea" style="display: none;">
             <video id="cameraStream" autoplay playsinline></video>
             <canvas id="canvas" style="display: none;"></canvas>
-            <button class="btn" id="captureBtn" style="margin-top: 15px;">📸 Capture Photo</button>
+            <p style="font-size: 12px; color: #27ae60; margin: 10px 0;">Point camera at tomato leaf, ensure good lighting and clear focus</p>
+            <button class="btn" id="captureBtn" style="margin-top: 10px;">📸 Capture Photo</button>
             <button class="btn-secondary" id="stopCameraBtn" style="margin-top: 10px;">Stop Camera</button>
         </div>
 

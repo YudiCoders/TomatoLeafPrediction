@@ -4,7 +4,7 @@ from tensorflow.keras.preprocessing import image
 import numpy as np
 import os
 from werkzeug.utils import secure_filename
-from PIL import Image  # Wajib install: pip install Pillow
+from PIL import Image 
 
 app = Flask(__name__)
 
@@ -89,7 +89,7 @@ def prepare_tta_batch(img_path):
         if hasattr(Image, 'LANCZOS'):
             resize_method = Image.LANCZOS
         else:
-            resize_method = Image.ANTIALIAS
+            resize_method = Image.ANTIALIAS1
             
         img = img.resize((224, 224), resize_method)
         
@@ -107,6 +107,64 @@ def prepare_tta_batch(img_path):
     # Di luar blok 'with', file img_path sudah bebas/close. Aman dihapus os.remove.
     
     # Jadikan Array & Rescale
+    batch_array = np.array(batch_images)
+    batch_array = batch_array / 255.0
+    
+    return batch_array
+
+
+def enhanced_prepare_tta_batch(img_path):
+    """
+    Enhanced version with more variations to improve real-world performance
+    """
+    batch_images = []
+    
+    with Image.open(img_path) as img:
+        # Convert to RGB to handle PNG files with transparency
+        img = img.convert('RGB')
+        
+        # Method resize yang aman
+        if hasattr(Image, 'LANCZOS'):
+            resize_method = Image.LANCZOS
+        else:
+            resize_method = Image.ANTIALIAS
+            
+        # Crop center square terlebih dahulu
+        img_center_crop = crop_center_square(img)
+        
+        # --- VARIASI 1: Center crop normal ---
+        img_resized = img_center_crop.resize((224, 224), resize_method)
+        batch_images.append(image.img_to_array(img_resized))
+        
+        # --- VARIASI 2: Horizontal flip ---
+        img_flip_h = img_center_crop.transpose(Image.FLIP_LEFT_RIGHT)
+        img_resized_h = img_flip_h.resize((224, 224), resize_method)
+        batch_images.append(image.img_to_array(img_resized_h))
+        
+        # --- VARIASI 3: Vertical flip ---
+        img_flip_v = img_center_crop.transpose(Image.FLIP_TOP_BOTTOM)
+        img_resized_v = img_flip_v.resize((224, 224), resize_method)
+        batch_images.append(image.img_to_array(img_resized_v))
+        
+        # --- VARIASI 4: Rotation 90 degrees ---
+        img_rotated_90 = img_center_crop.rotate(90, expand=True)
+        img_rotated_90 = img_rotated_90.resize((224, 224), resize_method)
+        batch_images.append(image.img_to_array(img_rotated_90))
+        
+        # --- VARIASI 5: Brightness adjustment ---
+        from PIL import ImageEnhance
+        enhancer = ImageEnhance.Brightness(img_center_crop)
+        img_bright = enhancer.enhance(1.2)  # Slightly brighter
+        img_bright_resized = img_bright.resize((224, 224), resize_method)
+        batch_images.append(image.img_to_array(img_bright_resized))
+        
+        # --- VARIASI 6: Contrast adjustment ---
+        enhancer = ImageEnhance.Contrast(img_center_crop)
+        img_contrast = enhancer.enhance(1.1)  # Slightly more contrast
+        img_contrast_resized = img_contrast.resize((224, 224), resize_method)
+        batch_images.append(image.img_to_array(img_contrast_resized))
+
+    # Normalize
     batch_array = np.array(batch_images)
     batch_array = batch_array / 255.0
     
@@ -141,10 +199,10 @@ def predict():
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(filepath)
         
-        # 3. Proses Gambar dengan TTA (Dapat 3 Variasi)
-        tta_batch = prepare_tta_batch(filepath)
+        # 3. Proses Gambar dengan Enhanced TTA (Dapat 6 Variasi untuk robustness)
+        tta_batch = enhanced_prepare_tta_batch(filepath)
         
-        # 4. Prediksi Batch (Model menebak 3 gambar sekaligus)
+        # 4. Prediksi Batch (Model menebak 6 gambar sekaligus)
         predictions = model.predict(tta_batch)
         
         # Debug: Print predictions untuk troubleshooting
@@ -173,13 +231,13 @@ def predict():
         
         print(f"Predicted class: {predicted_class}, Confidence: {confidence}")
         
-        # 7. Logika jika Confidence Rendah (< 50%)
-        if confidence < 0.50:
+        # 7. Logika jika Confidence Rendah (< 40%) - lebih fleksibel dari sebelumnya
+        if confidence < 0.40:
             result_json = {
                 'success': True,
                 'prediction': "Tidak Dikenali / Ragu-ragu",
                 'confidence': f"{confidence*100:.2f}% (Terlalu Rendah)",
-                'message': "Mohon foto ulang lebih dekat ke daun dan pastikan fokus."
+                'message': "Mohon foto ulang lebih dekat ke daun tomat, hindari pencahayaan terlalu terang/gelap, dan pastikan daun tidak terhalang."
             }
         else:
             # Ambil Top 3 kemungkinan

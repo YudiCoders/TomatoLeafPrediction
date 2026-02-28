@@ -36,3 +36,15 @@ Thumbs.db
 
 # Model training files (optional, keep only final model)
 *.ipynb_checkpoints/
+
+# ML Model files (too large for GitHub, host separately)
+*.keras
+*.h5
+*.tflite
+*.pkl
+
+# Jupyter Notebooks (training files)
+*.ipynb
+
+# Temporary/personal notes
+git-push-instructions.txt
